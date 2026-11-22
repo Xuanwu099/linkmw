@@ -906,7 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const gachaEvents = [
             { id: 'gacha_aniversario', name: 'El Estafador', file: 'estafador.html', startDate: '2026-11-02', endDate: '2026-11-17', priority: 1 },
             { id: 'gacha_noviembre', name: 'Gacha Mensual: The Big Deal', file: 'gacha_mes.html', startDate: '2026-11-12', endDate: '2026-11-30', priority: 2 },
-            { id: 'gacha_cofres', name: 'BLACK TIDE', file: 'cofres.html', startDate: '2026-12-20', endDate: '2026-12-30', priority: 2 }
+            { id: 'gacha_cofres', name: 'BLACK TIDE', file: 'cofres.html', startDate: '2026-12-27', endDate: '2026-12-30', priority: 2 }
         ];
 
         const today = new Date();
