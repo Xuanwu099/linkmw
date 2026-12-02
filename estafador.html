@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estafador Gacha & Engagement Simulator </title>
+    <title>Estafador Gacha & Engagement Simulator</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -41,11 +41,11 @@
     </script>
     <style>
         :root {
-            --amarillo-limon:    #e1ff00;   /* Color de acento principal (marca) */
-            --oscuro-principal:  #060b13;   /* Fondo base del sitio */
-            --oscuro-tarjeta:    #0f172a;   /* Fondo de tarjetas y paneles */
-            --texto-gris:        #94a3b8;   /* Texto secundario / descripciones */
-            --texto-blanco:      #f8fafc;   /* Texto principal */
+            --amarillo-limon:    #e1ff00;
+            --oscuro-principal:  #060b13;
+            --oscuro-tarjeta:    #0f172a;
+            --texto-gris:        #94a3b8;
+            --texto-blanco:      #f8fafc;
         }
 
         body {
@@ -57,7 +57,6 @@
         ::-webkit-scrollbar-track { background: var(--oscuro-principal); }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
         
-        /* Se conservan los colores y estilos originales para las tarjetas de premios */
         .rarity-principal { border: 2px solid #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.25); }
         .rarity-secundario { border: 2px solid #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.2); }
         .rarity-terciario { border: 1px solid #3b82f6; }
@@ -99,6 +98,45 @@
 
     <!-- MAIN CONTAINER -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- SECCIÓN DE ESTADO PREVIO (TIROS REALIZADOS Y PREMIOS CON LÍMITE OBTENIDOS) -->
+        <section class="bg-brand-card border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-base font-bold text-brand-textLight flex items-center space-x-2">
+                        <i class="fa-solid fa-clock-rotate-left text-brand-accent"></i>
+                        <span>Estado Inicial de la Ruleta (Tiros Previos)</span>
+                    </h2>
+                    <p class="text-xs text-brand-textMuted">Ingresa los tiros realizados antes de iniciar la simulación. </p>
+                </div>
+                <div class="flex items-center space-x-3 bg-brand-bg/80 p-2.5 rounded-lg border border-slate-700">
+                    <label for="mainPreviousPullsInput" class="text-xs font-semibold text-brand-textLight whitespace-nowrap">
+                        Tiros realizados previamente:
+                    </label>
+                    <input type="number" id="mainPreviousPullsInput" min="0" max="50000" value="0" onchange="handlePreviousPullsChange(this.value)" oninput="handlePreviousPullsChange(this.value)"
+                           class="w-28 bg-slate-900 border border-slate-600 rounded-md px-3 py-1.5 text-sm font-mono font-bold text-brand-accent focus:border-brand-accent focus:outline-none text-right">
+                </div>
+            </div>
+
+            <!-- CONTENEDOR CONDICIONAL: SOLO VISIBLE SI TIROS PREVIOS > 0 -->
+            <div id="previousPrizesSection" class="hidden space-y-3 pt-1">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-cyan-400 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-box-open"></i>
+                        <span>Selecciona la cantidad ya obtenida de cada premio con límite (0 hasta su máximo):</span>
+                    </span>
+                    <span class="text-[11px] font-mono text-brand-textMuted" id="bomboRatioBadge">Relación Pool Limitado: 100% activo</span>
+                </div>
+                <div class="flex items-center space-x-3 bg-brand-bg/80 p-2.5 rounded-lg border border-slate-700 w-fit">
+                    <label for="mainPreviousPityInput" class="text-xs font-semibold text-brand-textLight whitespace-nowrap">Tiros desde el último premio Top:</label>
+                    <input type="number" id="mainPreviousPityInput" min="0" value="0" onchange="handlePreviousPityChange(this.value)"
+                           class="w-24 bg-slate-900 border border-slate-600 rounded-md px-3 py-1.5 text-sm font-mono font-bold text-brand-accent focus:border-brand-accent focus:outline-none text-right">
+                </div>
+                <div id="previousLimitedGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+            </div>
+        </section>
 
         <!-- TOP BAR: PROFILE, DESIRED PRIZE & DYNAMICS -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -148,21 +186,21 @@
                 </div>
             </div>
 
-            <!-- 2. DESIRED PRIZE ANALYZER (Filtrado solo a Principal y Secundario) -->
+            <!-- 2. DESIRED PRIZE ANALYZER -->
             <div class="bg-brand-card border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col justify-between">
                 <div>
                     <div class="flex items-center space-x-2 mb-3">
                         <i class="fa-solid fa-crosshairs text-brand-accent"></i>
                         <h2 class="font-bold text-brand-textLight">Analizador de premio objetivo</h2>
                     </div>
-                    <p class="text-xs text-brand-textMuted mb-3">Selecciona un premio <b>Principal o Secundario</b> para calcular su Probabilidad.</p>
+                    <p class="text-xs text-brand-textMuted mb-3">Selecciona un premio <b>Principal o Secundario</b> para calcular su Probabilidad según el stock restante.</p>
                     <select id="desiredPrizeSelect" onchange="updateDesiredPrizeStats()" class="w-full bg-brand-bg border border-slate-700 rounded-lg p-2 text-sm text-brand-textLight focus:border-brand-accent focus:outline-none mb-4">
                         <option value="">-- Selecciona un premio --</option>
                     </select>
                     
                     <div id="desiredPrizeStats" class="space-y-3 text-xs hidden">
                         <div class="flex justify-between border-b border-slate-800 pb-1">
-                            <span class="text-brand-textMuted">Prob. Base (Ponderación):</span>
+                            <span class="text-brand-textMuted">Prob. Base (Ajustada por Stock):</span>
                             <span class="font-mono font-bold text-brand-textLight" id="statBaseProb">0%</span>
                         </div>
                         <div class="flex justify-between border-b border-slate-800 pb-1">
@@ -181,8 +219,12 @@
                             <span class="text-brand-textMuted">Percentil 95 (Confianza):</span>
                             <span class="font-mono text-purple-400" id="statP95">0 tiros</span>
                         </div>
+                        <div class="flex justify-between border-b border-slate-800 pb-1">
+                            <span class="text-brand-textMuted">≥1 premio Top (cualquiera) en 10 tiros (Binomial):</span>
+                            <span class="font-mono text-amber-300" id="statTop10">0%</span>
+                        </div>
                         <div class="bg-brand-bg/80 p-2 rounded border border-slate-800 mt-2">
-                            <span class="text-brand-textMuted block mb-1">Tiros Mínimos Ideales (Objetivo):</span>
+                            <span class="text-brand-textMuted block mb-1">Tiros para 50% de éxito (mediana):</span>
                             <span class="text-lg font-black text-brand-accent" id="statIdealPulls">0</span>
                         </div>
                     </div>
@@ -196,7 +238,7 @@
                         <i class="fa-solid fa-gamepad text-brand-accent"></i>
                         <h2 class="font-bold text-brand-textLight">Panel de Tiradas</h2>
                     </div>
-                    <p class="text-xs text-brand-textMuted mb-4">Elige el número de tiros.</p>
+                    <p class="text-xs text-brand-textMuted mb-4">Elige el número de tiros a simular.</p>
                 </div>
                 <div class="space-y-3">
                     <div class="grid grid-cols-2 gap-2">
@@ -223,9 +265,9 @@
                 <div>
                     <h2 class="text-lg font-bold text-brand-textLight flex items-center space-x-2">
                         <i class="fa-solid fa-boxes-stacked text-brand-accent"></i>
-                        <span>Premios y Probabilidades (Ponderación Dinámica)</span>
+                        <span>Premios y Probabilidades </span>
                     </h2>
-                    <p class="text-xs text-brand-textMuted">Sistema categórico compuesto con ajuste dinámico.</p>
+                    <p class="text-xs text-brand-textMuted">El peso de los premios limitados escala según sus copias restantes.</p>
                 </div>
                 <div class="flex items-center space-x-3 text-xs">
                     <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span><span class="text-brand-textMuted">Principal</span></span>
@@ -240,7 +282,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 bg-brand-card border border-slate-800 rounded-xl p-5 shadow-xl">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-bold text-brand-textLight flex items-center space-x-2"><i class="fa-solid fa-warehouse text-cyan-400"></i><span>Inventario obtenido</span></h3>
+                    <h3 class="font-bold text-brand-textLight flex items-center space-x-2"><i class="fa-solid fa-warehouse text-cyan-400"></i><span>Premios obtenidos </span></h3>
                     <button onclick="resetInventory()" class="text-xs text-brand-textMuted hover:text-red-400 transition"><i class="fa-solid fa-rotate-right"></i> Reiniciar Estado</button>
                 </div>
                 <div id="inventoryContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs"></div>
@@ -251,14 +293,14 @@
                     <span class="text-xs font-normal text-brand-textMuted" id="historyCountText">0 tiradas</span>
                 </h3>
                 <div id="pullsHistoryList" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
-                    <div class="text-center text-brand-textMuted py-8">No has realizado tiradas todavía.</div>
+                    <div class="text-center text-brand-textMuted py-8">No has realizado tiradas.</div>
                 </div>
             </div>
         </div>
     </main>
 
     <footer class="bg-brand-card border-t border-slate-800 mt-10 py-4 text-center text-xs text-brand-textMuted">
-        Modelos: Distribución Geométrica, Binomial, Cadenas de Markov, Piedad Suave, PRNG Criptográfico, Sesgo de Reemplazo & Cashback Loops.
+        Modelos: Urna sin Reemplazo (Bombo), Distribución Geométrica, Binomial, Cadenas de Markov, Piedad Suave acotada, Sesgo de Reemplazo, Cashback Loop & PRNG Criptográfico.
     </footer>
 
     <!-- ==================== MODALS ==================== -->
@@ -268,7 +310,7 @@
         <div class="bg-brand-card border border-slate-800 rounded-xl max-w-lg w-full p-6 shadow-2xl relative space-y-4">
             <button onclick="closeProfileModal()" class="absolute top-4 right-4 text-brand-textMuted hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             <h3 class="text-lg font-bold text-brand-accent flex items-center space-x-2"><i class="fa-solid fa-user-gear"></i><span>Configuración de Perfil</span></h3>
-            <p class="text-xs text-brand-textMuted">Ajusta las variables. El algoritmo usa Cadenas de Markov para transicionar entre estados de "Castigo" y "Recompensa".</p>
+            <p class="text-xs text-brand-textMuted">Ajusta las variables de comportamiento. El algoritmo usa Cadenas de Markov para transicionar entre estados de "Castigo" y "Recompensa".</p>
 
             <form id="profileForm" onsubmit="saveProfile(event)" class="space-y-4 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -335,7 +377,7 @@
             <button onclick="closeMonteCarloModal()" class="absolute top-4 right-4 text-brand-textMuted hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             <div class="border-b border-slate-800 pb-3">
                 <h3 class="text-xl font-bold text-brand-accent flex items-center space-x-2"><i class="fa-solid fa-chart-line text-cyan-400"></i><span>Simulación Montecarlo (Análisis Empírico)</span></h3>
-                <p class="text-xs text-brand-textMuted">Evalúa la Distribución Geométrica y los Intervalos de Confianza comparando tu perfil vs. neutral.</p>
+                <p class="text-xs text-brand-textMuted">Evalúa la Distribución Geométrica partiendo del stock restante en el bombo y tu perfil actual.</p>
             </div>
             <div class="flex items-center space-x-4 bg-brand-bg/80 p-3 rounded-lg border border-slate-800">
                 <div class="flex-1">
@@ -382,132 +424,272 @@
     <script>
         // 1. DATA DEFINITIONS
         const initialPrizePool = [
-            { id: "buque", name: "FS Charles De Gaulle", prob: 0.0008, limit: 1, category: "Principal", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/R91CharlesDeGaulle.jpeg?v=97a6914d" },
-            { id: "ningbo", name: "CN 956EM Ningbo", prob: 0.0095, limit: 1, category: "Principal", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/Type956EM.jpeg?v=c5962226" },
-            { id: "riche", name: "FS Richelieu", prob: 0.0014, limit: 1, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/Richelieu.jpeg?v=ac95f6a1" },
-            { id: "22350", name: "RF Project 22350M", prob: 0.0065, limit: 1, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/Project22350M.jpeg?v=a3d8f207" },
-            { id: "sy400", name: "SY-400", prob: 0.0028, limit: 3, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=720%2Cformat=auto%2Cquality=85/images/subsystem-composite/SY400.jpeg?v=031dc2ae" },
-            { id: "subroc", name: "UUM-44 Subroc", prob: 0.0078, limit: 3, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=720%2Cformat=auto%2Cquality=85/images/subsystem-composite/UUM44SUBROC.jpeg?v=5c922fc8" },
-            { id: "wh7", name: "WH-7", prob: 0.0012, limit: 2, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=720%2Cformat=auto%2Cquality=85/images/subsystem-composite/WH7.jpeg?v=4c524c87" },
-            { id: "skin", name: "Alluring Glow", prob: 0.0160, limit: 1, category: "Terciario", img: "https://mwstats.info/images/camos-and-skins/Camo_be106OfferLegendary.jpeg?v=ab77f321" },
-            { id: "ticket_10", name: "Helix Chiper(10)", prob: 0.0745, limit: Infinity, category: "Terciario", img: "images/helix.jpeg" },
-            { id: "ticket_4", name: "Helix Chiper(4)", prob: 0.022, limit: Infinity, category: "Terciario", img: "images/helix.jpeg" },
-            { id: "mejoras_70", name: "Mejoras(70)", prob: 0.04, limit: Infinity, category: "Terciario", img: "images/upgrade.jpeg" },
-            { id: "mejoras_10", name: "Mejoras(10)", prob: 0.033, limit: Infinity, category: "Terciario", img: "images/upgrade.jpeg" },
-            { id: "consumibles", name: "Consumibles", prob: 0.012805, limit: Infinity, category: "Terciario", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_k9QaVXjMla25KdGF4_vsOdGpoBUDd864wr4J9gXVDQ&s=10" },
-            { id: "kits", name: "Kits de Reparación", prob: 0.017, limit: Infinity, category: "Terciario", img: "images/kits.jpeg" }
+            { id: "buque", name: "FGS Tirpitz", prob: 0.0008, limit: 1, maxLimit: 1, category: "Principal", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/Tirpitz.jpeg?v=4630bf67" },
+            { id: "california", name: "USS California", prob: 0.0095, limit: 1, maxLimit: 1, category: "Principal", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/CaliforniaCGN36.jpeg?v=c4b1d535" },
+            { id: "shirane", name: "JS Shirane Aegis", prob: 0.0014, limit: 1, maxLimit: 1, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/ShiraneAegis.jpeg?v=6e491040" },
+            { id: "tianjin", name: "CN Tianjin", prob: 0.0065, limit: 1, maxLimit: 1, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=640%2Cformat=auto%2Cquality=85/images/ship-composite/Tianjin.jpeg?v=d43b6bcc" },
+            { id: "tgr", name: "TRG-300 Tiger", prob: 0.0028, limit: 2, maxLimit: 2, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=720%2Cformat=auto%2Cquality=85/images/subsystem-composite/TRG300Tiger.jpeg?v=436ba839" },
+            { id: "p-4", name: "Pukgusong-4", prob: 0.0078, limit: 3, maxLimit: 3, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=720%2Cformat=auto%2Cquality=85/images/subsystem-composite/Pukguksong4SLBM.jpeg?v=de4f04ba" },
+            { id: "shuriken", name: "OH-2B Shuriken", prob: 0.0012, limit: 2, maxLimit: 2, category: "Secundario", img: "https://mwstats.info/cdn-cgi/image/width=720%2Cformat=auto%2Cquality=85/images/subsystem-composite/OH2BShuriken.jpeg?v=2b8232b0" },
+            { id: "skin", name: "Ancient Barrier", prob: 0.0160, limit: 1, maxLimit: 1, category: "Terciario", img: "https://mwstats.info/images/camos-and-skins/Camo_be107OfferLegendary.jpeg?v=83e5cb96" },
+            { id: "ticket_10", name: "Helix Chiper(10)", prob: 0.0745, limit: Infinity, maxLimit: Infinity, category: "Terciario", img: "images/helix.jpeg" },
+            { id: "ticket_4", name: "Helix Chiper(4)", prob: 0.022, limit: Infinity, maxLimit: Infinity, category: "Terciario", img: "images/helix.jpeg" },
+            { id: "mejoras_70", name: "Mejoras(70)", prob: 0.04, limit: Infinity, maxLimit: Infinity, category: "Terciario", img: "images/upgrade.jpeg" },
+            { id: "mejoras_10", name: "Mejoras(10)", prob: 0.033, limit: Infinity, maxLimit: Infinity, category: "Terciario", img: "images/upgrade.jpeg" },
+            { id: "consumibles", name: "Consumibles", prob: 0.012805, limit: Infinity, maxLimit: Infinity, category: "Terciario", img: "images/consumibles.jpeg" },
+            { id: "kits", name: "Kits de Reparación", prob: 0.017, limit: Infinity, maxLimit: Infinity, category: "Terciario", img: "images/kits.jpeg" }
         ];
 
-        let currentPool = JSON.parse(JSON.stringify(initialPrizePool));
-        let totalPulls = 0;
+        // --- Bolas blancas = todos los premios infinitos. Sus probabilidades listadas se toman como pesos
+        //     relativos y se escalan para ocupar toda la masa que NO ocupan los premios limitados (Σ = 1). ---
+        (function normalizeBasePool() {
+            const limitedBase = initialPrizePool.filter(p => p.maxLimit !== Infinity).reduce((a, p) => a + p.prob, 0);
+            const infSum = initialPrizePool.filter(p => p.maxLimit === Infinity).reduce((a, p) => a + p.prob, 0);
+            if (infSum > 0 && limitedBase < 1) {
+                const k = (1 - limitedBase) / infSum;
+                initialPrizePool.forEach(p => { if (p.maxLimit === Infinity) p.prob *= k; });
+            }
+        })();
+
+        // CORRECCIÓN CLAVE: JSON.stringify convierte Infinity en null. Se clona con spread, que lo preserva.
+        const clonePool = pool => pool.map(p => ({ ...p }));
+        const isTop = p => p.category === "Principal" || p.category === "Secundario";
+
+        // Parámetros editables del modelo
+        const CONFIG = {
+            PITY_THRESHOLD: 50, PITY_SLOPE: 0.02, PITY_MAX_BOOST: 3.0,   // Piedad suave acotada
+            MIN_BOOST: 0.15, MAX_BOOST: 5.0,                              // Tope del multiplicador total sobre premios Top
+            // Cadena de Markov de engagement (C=Castigo, N=Neutral, R=Recompensa); transición tras cada tiro
+            MARKOV: {
+                onTop:  { R: { N: 1 },            N: { N: 0.75, C: 0.25 },  C: { C: 1 } },
+                onMiss: { R: { R: 1 },            N: { N: 0.99, R: 0.01 },  C: { C: 0.98, N: 0.02 } }
+            }
+        };
+
+        let currentPool = clonePool(initialPrizePool);
+        let previousPullsCount = 0;       // Tiros previos ingresados
+        let previousPity = 0;             // Tiros desde el último premio Top (antes de simular)
+        let simulatedPullsCount = 0;
+        let previousObtainedLimited = {};
+        let simulatedObtained = {};
         let pullHistory = [];
-        let inventory = {};
         let softPityCounter = 0;
 
         let playerProfile = {
-            meses_sin_principal: 0,
-            meses_sin_secundario: 0,
-            inversion_mensual: 50.0,
-            jugador_constante: true,
-            meses_consecutivos_gastando: 0,
-            semanas_sin_gastar_ruleta: 0
+            meses_sin_principal: 0, meses_sin_secundario: 0, inversion_mensual: 50.0,
+            jugador_constante: true, meses_consecutivos_gastando: 0, semanas_sin_gastar_ruleta: 0
         };
 
+        let markovState = 'N';
+        let stateMult = { C: 1, N: 1, R: 1 };
         let engagementFactor = 1.0;
         let mcChartInstance = null;
 
-        // 2. PRNG DE ALTA CALIDAD
+        // 2. PRNG criptográfico uniforme en [0,1) con 53 bits
         function getSecureRandom() {
             if (window.crypto && window.crypto.getRandomValues) {
-                const array = new Uint32Array(1);
-                window.crypto.getRandomValues(array);
-                return array[0] / (0xFFFFFFFF + 1);
+                const a = new Uint32Array(2);
+                window.crypto.getRandomValues(a);
+                return ((a[0] >>> 5) * 67108864 + (a[1] >>> 6)) / 9007199254740992;
             }
             return Math.random();
         }
 
-        // 3. MOTOR DE ENGAGEMENT Y MODELOS MATEMÁTICOS
-        function calculateEngagementFactor(profile) {
-            let factor = 1.0;
-            const { meses_sin_principal: mp, meses_sin_secundario: ms, inversion_mensual: inv, meses_consecutivos_gastando: mcg, semanas_sin_gastar_ruleta: wns } = profile;
-
-            if (softPityCounter > 50) {
-                factor *= 1.0 + ((softPityCounter - 50) * 0.02);
+        function sampleIndex(probs) {
+            const r = getSecureRandom();
+            let c = 0, last = 0;
+            for (let i = 0; i < probs.length; i++) {
+                if (probs[i] > 0) last = i;
+                c += probs[i];
+                if (r < c) return i;
             }
-
-            if (mcg >= 2 && inv > 0) {
-                factor *= 0.55;
-            } else if (mcg >= 3) {
-                factor *= 0.40;
-            }
-
-            if (wns >= 4 && wns <= 12) {
-                factor *= 1.65;
-            } else if (wns > 12 && wns <= 24) {
-                factor *= 1.30;
-            } else if (wns > 24) {
-                factor *= 1.10;
-            }
-
-            if (mp >= 3) factor *= 1.0 + (mp - 3) * 0.15;
-            if (ms >= 2) factor *= 1.0 + (ms - 2) * 0.08;
-
-            if (!profile.jugador_constante && wns > 2) {
-                factor *= 1.25;
-            }
-
-            if (inv === 0) factor *= 1.30;
-            else if (inv < 20) factor *= 1.10;
-            else if (inv < 100) factor *= 1.00;
-            else factor *= 0.85;
-
-            return Math.max(0.15, Math.min(factor, 5.0));
+            return last; // protección ante redondeo: nunca cae en el índice 0 por defecto
         }
 
-        function calculateAdjustedProbabilities(poolState, engFactor) {
-            let limitedSum = 0;
-            poolState.forEach(p => { if (p.limit > 0 && p.limit !== Infinity) limitedSum += p.prob; });
+        // 3. ENGAGEMENT: factores por perfil + Cadena de Markov
+        const clampBoost = x => Math.max(CONFIG.MIN_BOOST, Math.min(x, CONFIG.MAX_BOOST));
 
-            const factorAjusteS = Math.max(0, 1.0 - limitedSum);
-            const probBaseInfinito = poolState.filter(p => p.limit === Infinity).reduce((acc, p) => acc + p.prob, 0);
-            const ajusteInfinito = probBaseInfinito > 0 ? (factorAjusteS / probBaseInfinito) : 1.0;
+        function profileMultipliers(profile) {
+            const { meses_sin_principal: mp, meses_sin_secundario: ms, inversion_mensual: inv,
+                    meses_consecutivos_gastando: mcg, semanas_sin_gastar_ruleta: wns } = profile;
+            // Castigo (Sesgo de Reemplazo). Antes el else-if de 0.40 era inalcanzable para jugadores que pagan.
+            let penalty = 1.0;
+            if (inv > 0 && mcg >= 3) penalty = 0.40;
+            else if (inv > 0 && mcg >= 2) penalty = 0.55;
+            // Recompensa (Cashback Loop, sequía, intermitencia, inversión)
+            let reward = 1.0;
+            if (wns >= 4 && wns <= 12) reward *= 1.65;
+            else if (wns > 12 && wns <= 24) reward *= 1.30;
+            else if (wns > 24) reward *= 1.10;
+            if (mp >= 3) reward *= 1.0 + (mp - 3) * 0.15;
+            if (ms >= 2) reward *= 1.0 + (ms - 2) * 0.08;
+            if (!profile.jugador_constante && wns > 2) reward *= 1.25;
+            if (inv === 0) reward *= 1.30; else if (inv < 20) reward *= 1.10; else if (inv >= 100) reward *= 0.85;
 
-            let adjustedProbs = poolState.map(p => {
-                if (p.limit === 0) return 0.0;
-                let finalP = (p.limit === Infinity) ? (p.prob * ajusteInfinito) : p.prob;
-                if (p.category === "Principal" || p.category === "Secundario") {
-                    finalP *= engFactor;
-                }
-                return finalP;
+            return {
+                staticFactor: clampBoost(penalty * reward),
+                mult: { C: clampBoost(penalty * Math.min(reward, 1)), N: 1.0, R: clampBoost(Math.max(reward, 1)) }
+            };
+        }
+
+        function initMarkovFromProfile() {
+            const pm = profileMultipliers(playerProfile);
+            markovState = pm.staticFactor > 1.15 ? 'R' : (pm.staticFactor < 0.85 ? 'C' : 'N');
+            refreshEngagement();
+        }
+        function refreshEngagement() {
+            stateMult = profileMultipliers(playerProfile).mult;
+            engagementFactor = stateMult[markovState];
+        }
+        function nextMarkovState(state, wasTop) {
+            const row = CONFIG.MARKOV[wasTop ? 'onTop' : 'onMiss'][state];
+            const r = getSecureRandom();
+            let c = 0;
+            for (const k of ['C', 'N', 'R']) { c += row[k] || 0; if (r < c) return k; }
+            return state;
+        }
+
+        // Piedad suave: rampa lineal tras el umbral, ACOTADA (antes crecía sin límite y saturaba en 5x)
+        function pityBoost(n) {
+            return n > CONFIG.PITY_THRESHOLD
+                ? Math.min(CONFIG.PITY_MAX_BOOST, 1 + (n - CONFIG.PITY_THRESHOLD) * CONFIG.PITY_SLOPE) : 1;
+        }
+        const currentBoost = () => clampBoost(engagementFactor * pityBoost(softPityCounter));
+
+        /**
+         * BOMBO SIN REEMPLAZO (modelo de urna):
+         *  - Cada copia roja restante pesa prob/maxLimit; k copias pesan prob*k/maxLimit.
+         *  - Las bolas blancas (limit = Infinity) conservan SIEMPRE su peso base.
+         *  - P_i = peso_i / suma_de_pesos. Al retirar rojas baja el total y las blancas suben
+         *    de forma natural (sin reescalar a mano ni inflar las infinitas).
+         *  - topBoost (engagement x piedad) multiplica solo el peso de premios Top con stock.
+         */
+        function calculateAdjustedProbabilities(pool, topBoost) {
+            const w = pool.map(p => {
+                if (p.limit === Infinity) return p.prob;
+                if (!(p.limit > 0)) return 0;
+                let x = p.prob * (p.limit / p.maxLimit);
+                if (isTop(p)) x *= topBoost;
+                return x;
             });
-
-            const totalSum = adjustedProbs.reduce((a, b) => a + b, 0);
-            return totalSum > 0 ? adjustedProbs.map(p => p / totalSum) : adjustedProbs;
+            const s = w.reduce((a, b) => a + b, 0);
+            return s > 0 ? w.map(x => x / s) : w;
         }
 
         // 4. FUNCIONES MATEMÁTICAS AUXILIARES
-        function geometricCDF(p, n) {
-            return 1 - Math.pow(1 - p, n);
-        }
-        
-        function geometricPercentile95(p) {
+        function geometricCDF(p, n) { return 1 - Math.pow(1 - p, n); }
+        function geometricPercentile(p, q) {
             if (p >= 1) return 1;
             if (p <= 0) return Infinity;
-            return Math.ceil(Math.log(0.05) / Math.log(1 - p));
+            return Math.ceil(Math.log(1 - q) / Math.log(1 - p));
         }
+        const geometricPercentile95 = p => geometricPercentile(p, 0.95);
+        // Binomial: P(X >= 1) en n ensayos independientes con prob p
+        function binomialAtLeastOne(p, n) { return 1 - Math.pow(1 - p, n); }
 
-        function calculateBinomialPMF(n, k, p) {
-            if (k < 0 || k > n) return 0;
-            let logComb = 0;
-            for (let i = 1; i <= k; i++) {
-                logComb += Math.log(n - i + 1) - Math.log(i);
+        // 5. GESTIÓN DE TIROS PREVIOS Y PREMIOS LIMITADOS OBTENIDOS
+        function enforcePreviousConstraints() {
+            // No puedes haber obtenido más premios que tiros realizados
+            let total = Object.values(previousObtainedLimited).reduce((a, b) => a + b, 0);
+            for (const id of Object.keys(previousObtainedLimited)) {
+                while (total > previousPullsCount && previousObtainedLimited[id] > 0) { previousObtainedLimited[id]--; total--; }
             }
-            return Math.exp(logComb + k * Math.log(p) + (n - k) * Math.log(1 - p));
+            previousPity = Math.min(previousPity, previousPullsCount);
         }
 
-        // 5. UI RENDERING
+        function handlePreviousPullsChange(val) {
+            previousPullsCount = Math.max(0, parseInt(val) || 0);
+            const section = document.getElementById('previousPrizesSection');
+            if (previousPullsCount > 0) {
+                section.classList.remove('hidden');
+                enforcePreviousConstraints();
+            } else {
+                section.classList.add('hidden');
+                previousObtainedLimited = {};
+                previousPity = 0;
+            }
+            recalculatePoolLimitsFromState();
+            recalculateSoftPity();
+            updateUI();
+        }
+
+        function handlePreviousPityChange(val) {
+            previousPity = Math.max(0, Math.min(previousPullsCount, parseInt(val) || 0));
+            recalculateSoftPity();
+            updateUI();
+        }
+
+        function handleLimitedObtainedChange(itemId, val) {
+            const itemDef = initialPrizePool.find(p => p.id === itemId);
+            if (!itemDef || itemDef.maxLimit === Infinity) return;
+            const simCount = simulatedObtained[itemId] || 0;
+            const others = Object.entries(previousObtainedLimited).reduce((a, [k, v]) => a + (k === itemId ? 0 : v), 0);
+            const maxAllowed = Math.max(0, Math.min(itemDef.maxLimit - simCount, previousPullsCount - others));
+            previousObtainedLimited[itemId] = Math.max(0, Math.min(maxAllowed, parseInt(val) || 0));
+            recalculatePoolLimitsFromState();
+            recalculateSoftPity();
+            updateUI();
+        }
+
+        function recalculatePoolLimitsFromState() {
+            currentPool.forEach(item => {
+                if (item.maxLimit !== Infinity) {
+                    item.limit = Math.max(0, item.maxLimit - (previousObtainedLimited[item.id] || 0) - (simulatedObtained[item.id] || 0));
+                } else {
+                    item.limit = Infinity; // las infinitas jamás se agotan
+                }
+            });
+        }
+
+        function recalculateSoftPity() {
+            // Contador explícito ingresado por el usuario (NO se asume = tiros previos), más lo simulado
+            let n = previousPity;
+            for (const h of pullHistory) n = isTop(h) ? 0 : n + 1;
+            softPityCounter = n;
+        }
+
+        function renderPreviousLimitedControls() {
+            const container = document.getElementById('previousLimitedGrid');
+            container.innerHTML = '';
+
+            initialPrizePool.forEach(item => {
+                if (item.limit !== Infinity) {
+                    const prevVal = previousObtainedLimited[item.id] || 0;
+                    const simVal = simulatedObtained[item.id] || 0;
+                    const maxSelectable = Math.max(0, item.maxLimit - simVal);
+
+                    let badgeColor = "text-blue-400 border-blue-500/30";
+                    if (item.category === "Principal") badgeColor = "text-amber-400 border-amber-500/30";
+                    else if (item.category === "Secundario") badgeColor = "text-purple-400 border-purple-500/30";
+
+                    // Generar opciones de 0 a maxSelectable (ej: 0, 1, 2, 3)
+                    let optionsHtml = '';
+                    for (let i = 0; i <= maxSelectable; i++) {
+                        optionsHtml += `<option value="${i}" ${prevVal === i ? 'selected' : ''}>${i} obtenido${i === 1 ? '' : 's'}</option>`;
+                    }
+
+                    container.innerHTML += `
+                        <div class="bg-brand-bg/70 border ${badgeColor} rounded-lg p-2.5 flex flex-col justify-between space-y-2">
+                            <div class="flex justify-between items-start gap-1">
+                                <span class="text-xs font-bold text-brand-textLight leading-tight">${item.name}</span>
+                                <span class="text-[10px] font-mono text-brand-textMuted shrink-0">Máx: ${item.maxLimit}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] text-brand-textMuted">Previos:</span>
+                                <select onchange="handleLimitedObtainedChange('${item.id}', this.value)" 
+                                        class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-brand-accent focus:border-brand-accent focus:outline-none">
+                                    ${optionsHtml}
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // 6. UI RENDERING
         function updateUI() {
-            engagementFactor = calculateEngagementFactor(playerProfile);
+            refreshEngagement();
             
             document.getElementById('profileMonthsP').innerText = `${playerProfile.meses_sin_principal} Meses`;
             document.getElementById('profileMonthsS').innerText = `${playerProfile.meses_sin_secundario} Meses`;
@@ -519,11 +701,11 @@
             const factorStatus = document.getElementById('engagementStatusText');
             factorDisp.innerText = `${engagementFactor.toFixed(2)}x`;
 
-            if (engagementFactor > 1.15) {
+            if (markovState === 'R') {
                 factorStatus.innerText = "Estado: RECOMPENSA (Retorno/Sequía)";
                 factorStatus.className = "text-xs text-brand-accent font-medium";
                 factorDisp.className = "text-2xl font-black font-mono text-brand-accent bg-slate-950/80 px-3 py-1 rounded border border-brand-accent/40";
-            } else if (engagementFactor < 0.85) {
+            } else if (markovState === 'C') {
                 factorStatus.innerText = "Estado: CASTIGO (Gasto Consecutivo)";
                 factorStatus.className = "text-xs text-red-400 font-medium";
                 factorDisp.className = "text-2xl font-black font-mono text-red-400 bg-slate-950/80 px-3 py-1 rounded border border-red-500/40";
@@ -533,18 +715,41 @@
                 factorDisp.className = "text-2xl font-black font-mono text-cyan-400 bg-slate-950/80 px-3 py-1 rounded border border-cyan-500/40";
             }
 
-            document.getElementById('totalPullsBadge').innerText = totalPulls;
+            const totalCombinedPulls = previousPullsCount + simulatedPullsCount;
+            document.getElementById('totalPullsBadge').innerText = totalCombinedPulls;
+            const pullsInp = document.getElementById('mainPreviousPullsInput');
+            if (document.activeElement !== pullsInp) pullsInp.value = previousPullsCount;
+            const pityInp = document.getElementById('mainPreviousPityInput');
+            if (pityInp && document.activeElement !== pityInp) { pityInp.max = previousPullsCount; pityInp.value = previousPity; }
+
+            // Actualizar indicador de relación de bolas rojas restantes en el bombo
+            let totalMaxLimited = 0, totalRemLimited = 0;
+            currentPool.forEach(p => {
+                if (p.limit !== Infinity) {
+                    totalMaxLimited += p.maxLimit;
+                    totalRemLimited += p.limit;
+                }
+            });
+            const ratioBadge = document.getElementById('bomboRatioBadge');
+            if (ratioBadge) {
+                ratioBadge.innerText = `Limitados restantes: ${totalRemLimited}/${totalMaxLimited} · Piedad: ${softPityCounter} tiros (x${pityBoost(softPityCounter).toFixed(2)})`;
+            }
 
             const select = document.getElementById('desiredPrizeSelect');
-            if (select.options.length <= 1) {
-                currentPool.forEach(item => {
-                    if (item.category === "Principal" || item.category === "Secundario") {
-                        const opt = document.createElement('option');
-                        opt.value = item.id;
-                        opt.innerText = `${item.name} (${item.category})`;
-                        select.appendChild(opt);
-                    }
-                });
+            const currentSelectedVal = select.value;
+            select.innerHTML = '<option value="">-- Selecciona un premio --</option>';
+            currentPool.forEach(item => {
+                if (item.category === "Principal" || item.category === "Secundario") {
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+                    opt.innerText = `${item.name} (${item.category}) ${item.limit === 0 ? '[AGOTADO]' : `[${item.limit}/${item.maxLimit}]`}`;
+                    select.appendChild(opt);
+                }
+            });
+            select.value = currentSelectedVal;
+
+            if (previousPullsCount > 0) {
+                renderPreviousLimitedControls();
             }
 
             updateDesiredPrizeStats();
@@ -564,28 +769,31 @@
             statsDiv.classList.remove('hidden');
 
             const item = currentPool.find(p => p.id === targetId);
-            const probs = calculateAdjustedProbabilities(currentPool, engagementFactor);
+            const probs = calculateAdjustedProbabilities(currentPool, currentBoost());
             const itemIndex = currentPool.findIndex(p => p.id === targetId);
             const p = probs[itemIndex];
 
+            const effectiveBaseProb = item.limit === 0 ? 0 : item.prob * (item.limit / item.maxLimit);
             const ev = p > 0 ? (1 / p).toFixed(1) : "∞";
             const cum50 = (geometricCDF(p, 50) * 100).toFixed(2);
             const cum100 = (geometricCDF(p, 100) * 100).toFixed(2);
             const p95 = geometricPercentile95(p);
-            const idealPulls = p > 0 ? Math.ceil(1 / p) : "N/A";
+            const idealPulls = p > 0 ? geometricPercentile(p, 0.5) : "N/A";
+            const pTop = currentPool.reduce((a, it, i) => a + (isTop(it) ? probs[i] : 0), 0);
+            document.getElementById('statTop10').innerText = `${(binomialAtLeastOne(pTop, 10) * 100).toFixed(2)}%`;
 
-            document.getElementById('statBaseProb').innerText = `${(item.prob * 100).toFixed(4)}%`;
+            document.getElementById('statBaseProb').innerText = item.limit === 0 ? "0% (Agotado)" : `${(effectiveBaseProb * 100).toFixed(4)}%`;
             document.getElementById('statEV').innerText = `${ev} tiros`;
             document.getElementById('statCum50').innerText = `${cum50}%`;
             document.getElementById('statCum100').innerText = `${cum100}%`;
-            document.getElementById('statP95').innerText = `${p95} tiros (95% Confianza)`;
+            document.getElementById('statP95').innerText = `${p95 === Infinity ? 'Imposible' : p95 + ' tiros'} (95% Confianza)`;
             document.getElementById('statIdealPulls').innerText = idealPulls;
         }
 
         function renderItemsGrid() {
             const grid = document.getElementById('itemsGrid');
             grid.innerHTML = '';
-            const probs = calculateAdjustedProbabilities(currentPool, engagementFactor);
+            const probs = calculateAdjustedProbabilities(currentPool, currentBoost());
 
             currentPool.forEach((item, idx) => {
                 const currentProbPercent = (probs[idx] * 100).toFixed(4);
@@ -600,20 +808,21 @@
                     badgeBg = "bg-purple-500/30 text-purple-300 border-purple-500/50";
                 }
 
-                const remainingStockText = item.limit === Infinity ? "Sin límite" : `${item.limit} rest.`;
+                let remainingStockText = item.limit === Infinity ? "Sin límite" : `${item.limit} / ${item.maxLimit} rest.`;
+                if (item.limit === 0) remainingStockText = "AGOTADO";
 
                 grid.innerHTML += `
-                    <div class="gacha-item-card bg-slate-900 rounded-xl overflow-hidden ${borderClass} flex flex-col justify-between p-3 relative">
+                    <div class="gacha-item-card bg-slate-900 rounded-xl overflow-hidden ${borderClass} flex flex-col justify-between p-3 relative ${item.limit === 0 ? 'opacity-50 grayscale' : ''}">
                         <div>
                             <div class="w-full h-28 rounded-lg overflow-hidden relative mb-2 bg-brand-bg">
                                 <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x300/1e293b/94a3b8?text=${encodeURIComponent(item.name)}'">
                                 <span class="absolute top-1.5 right-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold border ${badgeBg}">${item.category}</span>
                             </div>
                             <h4 class="font-bold text-xs text-brand-textLight truncate" title="${item.name}">${item.name}</h4>
-                            <span class="text-[11px] text-brand-textMuted block">${remainingStockText}</span>
+                            <span class="text-[11px] ${item.limit === 0 ? 'text-red-400 font-bold' : 'text-brand-textMuted'} block">${remainingStockText}</span>
                         </div>
                         <div class="mt-3 pt-2 border-t border-slate-800 flex justify-between items-center text-xs font-mono">
-                            <span class="text-brand-textMuted text-[10px]">Prob. Ajustada:</span>
+                            <span class="text-brand-textMuted text-[10px]">Prob. Bombo:</span>
                             <span class="font-bold text-cyan-400">${currentProbPercent}%</span>
                         </div>
                     </div>
@@ -624,14 +833,12 @@
         function renderInventory() {
             const container = document.getElementById('inventoryContainer');
             container.innerHTML = '';
-            const keys = Object.keys(inventory);
-            if (keys.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-brand-textMuted text-center py-4">Inventario vacío.</div>`;
-                return;
-            }
+            let hasItems = false;
+
             initialPrizePool.forEach(item => {
-                const count = inventory[item.id] || 0;
+                const count = (previousObtainedLimited[item.id] || 0) + (simulatedObtained[item.id] || 0);
                 if (count > 0) {
+                    hasItems = true;
                     let badgeColor = "text-blue-400";
                     if (item.category === "Principal") badgeColor = "text-amber-400 font-bold";
                     else if (item.category === "Secundario") badgeColor = "text-purple-400";
@@ -643,13 +850,17 @@
                     `;
                 }
             });
+
+            if (!hasItems) {
+                container.innerHTML = `<div class="col-span-full text-brand-textMuted text-center py-4">Inventario vacío.</div>`;
+            }
         }
 
         function renderHistory() {
             const list = document.getElementById('pullsHistoryList');
-            document.getElementById('historyCountText').innerText = `${pullHistory.length} tiradas`;
+            document.getElementById('historyCountText').innerText = `${pullHistory.length} tiradas simuladas`;
             if (pullHistory.length === 0) {
-                list.innerHTML = `<div class="text-center text-brand-textMuted py-8">No has realizado tiradas todavía.</div>`;
+                list.innerHTML = `<div class="text-center text-brand-textMuted py-8">No has realizado tiradas simuladas todavía.</div>`;
                 return;
             }
             list.innerHTML = '';
@@ -676,33 +887,21 @@
             });
         }
 
-        // 6. GACHA SIMULATION ENGINE
+        // 7. GACHA SIMULATION ENGINE
         function singlePull() {
-            totalPulls++;
-            const probs = calculateAdjustedProbabilities(currentPool, engagementFactor);
-            const rand = getSecureRandom();
-            let cumulative = 0;
-            let selectedIdx = 0;
+            simulatedPullsCount++;
+            const currentTotalNumber = previousPullsCount + simulatedPullsCount;
+            const probs = calculateAdjustedProbabilities(currentPool, currentBoost());
+            const item = currentPool[sampleIndex(probs)];
+            if (item.limit !== Infinity && item.limit > 0) item.limit--;
 
-            for (let i = 0; i < probs.length; i++) {
-                cumulative += probs[i];
-                if (rand <= cumulative) {
-                    selectedIdx = i;
-                    break;
-                }
-            }
+            const top = isTop(item);
+            softPityCounter = top ? 0 : softPityCounter + 1;
+            markovState = nextMarkovState(markovState, top);
+            refreshEngagement();
 
-            const item = currentPool[selectedIdx];
-            if (item.limit !== Infinity) item.limit--;
-
-            if (item.category === "Principal" || item.category === "Secundario") {
-                softPityCounter = 0;
-            } else {
-                softPityCounter++;
-            }
-
-            inventory[item.id] = (inventory[item.id] || 0) + 1;
-            pullHistory.push({ name: item.name, category: item.category, pullNumber: totalPulls, item: item });
+            simulatedObtained[item.id] = (simulatedObtained[item.id] || 0) + 1;
+            pullHistory.push({ name: item.name, category: item.category, pullNumber: currentTotalNumber, item: item });
             return item;
         }
 
@@ -714,6 +913,12 @@
         }
 
         function executePullUntilGood() {
+            const hasAvailableTop = currentPool.some(p => (p.category === "Principal" || p.category === "Secundario") && p.limit > 0);
+            if (!hasAvailableTop) {
+                alert("Todos los premios Principales y Secundarios del bombo ya están agotados.");
+                return;
+            }
+
             const results = [];
             let maxSafetyLimit = 5000;
             let found = false;
@@ -728,59 +933,66 @@
         }
 
         function confirmFullReset() {
-            if (confirm("¿Reiniciar completamente el simulador y el perfil?")) fullResetSimulator();
+            if (confirm("¿Reiniciar completamente el simulador, tiros previos y el perfil?")) fullResetSimulator();
         }
 
         function fullResetSimulator() {
-            currentPool = JSON.parse(JSON.stringify(initialPrizePool));
-            totalPulls = 0; pullHistory = []; inventory = {}; softPityCounter = 0;
+            currentPool = clonePool(initialPrizePool);
+            previousPullsCount = 0;
+            previousPity = 0;
+            simulatedPullsCount = 0;
+            previousObtainedLimited = {};
+            simulatedObtained = {};
+            pullHistory = [];
+            softPityCounter = 0;
+            document.getElementById('previousPrizesSection').classList.add('hidden');
             playerProfile = { meses_sin_principal: 0, meses_sin_secundario: 0, inversion_mensual: 50.0, jugador_constante: true, meses_consecutivos_gastando: 0, semanas_sin_gastar_ruleta: 0 };
             document.getElementById('mcResultsSection').classList.add('hidden');
             if (mcChartInstance) { mcChartInstance.destroy(); mcChartInstance = null; }
+            initMarkovFromProfile();
             updateUI();
         }
 
         function resetInventory() {
-            currentPool = JSON.parse(JSON.stringify(initialPrizePool));
-            totalPulls = 0; pullHistory = []; inventory = {}; softPityCounter = 0;
+            simulatedPullsCount = 0;
+            simulatedObtained = {};
+            pullHistory = [];
+            recalculatePoolLimitsFromState();
+            recalculateSoftPity();
+            initMarkovFromProfile();
             updateUI();
         }
 
-        // 7. MONTE CARLO SIMULATION
+        // 8. MONTE CARLO SIMULATION
         function runMonteCarloSimulation() {
+            if (!currentPool.some(p => isTop(p) && p.limit > 0)) {
+                alert("No quedan premios Principales ni Secundarios disponibles en el bombo para simular.");
+                return;
+            }
             const simCount = parseInt(document.getElementById('monteCarloIterSelect').value);
             const resultsA = [], resultsB = [];
-            const poolCopyA = JSON.parse(JSON.stringify(currentPool));
-            const poolCopyB = JSON.parse(JSON.stringify(currentPool));
-
-            for (let i = 0; i < simCount; i++) resultsA.push(simSingleRun(poolCopyA, engagementFactor));
-            for (let i = 0; i < simCount; i++) resultsB.push(simSingleRun(poolCopyB, 1.0));
-
-            const statsA = calculateStats(resultsA);
-            const statsB = calculateStats(resultsB);
-            displayMonteCarloResults(statsA, statsB, simCount, resultsA);
+            for (let i = 0; i < simCount; i++) resultsA.push(simSingleRun(currentPool, true));
+            for (let i = 0; i < simCount; i++) resultsB.push(simSingleRun(currentPool, false));
+            displayMonteCarloResults(calculateStats(resultsA), calculateStats(resultsB), simCount, resultsA);
         }
 
-        function simSingleRun(initialPool, factor) {
-            let localPool = JSON.parse(JSON.stringify(initialPool));
-            let pulls = 0, limit = 10000, localPity = 0;
-            while (pulls < limit) {
-                pulls++; localPity++;
-                let currentFactor = factor;
-                if (localPity > 50) currentFactor *= 1.0 + ((localPity - 50) * 0.02);
-
-                const probs = calculateAdjustedProbabilities(localPool, currentFactor);
-                const rand = getSecureRandom();
-                let cumulative = 0, selectedIdx = 0;
-                for (let i = 0; i < probs.length; i++) {
-                    cumulative += probs[i];
-                    if (rand <= cumulative) { selectedIdx = i; break; }
-                }
-                const item = localPool[selectedIdx];
-                if (item.limit !== Infinity) item.limit--;
-                if (item.category === "Principal" || item.category === "Secundario") return pulls;
+        // Replica EXACTAMENTE la dinámica de singlePull: stock sin reemplazo, piedad y Markov.
+        // A = perfil (Markov activo); B = neutral (multiplicador 1, misma piedad).
+        function simSingleRun(basePool, useEngagement) {
+            const pool = clonePool(basePool);
+            let pity = softPityCounter, st = markovState;
+            const LIMIT = 10000;
+            for (let pulls = 1; pulls <= LIMIT; pulls++) {
+                const mult = useEngagement ? stateMult[st] : 1;
+                const probs = calculateAdjustedProbabilities(pool, clampBoost(mult * pityBoost(pity)));
+                const item = pool[sampleIndex(probs)];
+                if (item.limit !== Infinity && item.limit > 0) item.limit--;
+                const top = isTop(item);
+                if (top) return pulls;
+                pity++;
+                if (useEngagement) st = nextMarkovState(st, false);
             }
-            return limit;
+            return LIMIT;
         }
 
         function calculateStats(data) {
@@ -858,7 +1070,7 @@
             });
         }
 
-        // 8. MODAL HANDLERS
+        // 9. MODAL HANDLERS
         function showPullResultsModal(results) {
             const grid = document.getElementById('pullsResultGrid');
             grid.innerHTML = '';
@@ -869,7 +1081,7 @@
                 else if (res.category === "Secundario") glowClass = "border-purple-400 bg-purple-500/20 text-purple-300 rarity-secundario";
                 grid.innerHTML += `
                     <div class="p-3 rounded-lg border ${glowClass} flex flex-col items-center justify-between text-center space-y-2">
-                        <img src="${res.img}" class="w-12 h-12 rounded object-cover">
+                        <img src="${res.img}" class="w-12 h-12 rounded object-cover" onerror="this.style.visibility='hidden'">
                         <span class="text-xs font-bold leading-tight line-clamp-2">${res.name}</span>
                     </div>
                 `;
@@ -898,13 +1110,14 @@
             playerProfile.meses_consecutivos_gastando = parseInt(document.getElementById('inputMesesConsecutivos').value) || 0;
             playerProfile.semanas_sin_gastar_ruleta = parseInt(document.getElementById('inputSemanasSinGastar').value) || 0;
             closeProfileModal();
+            initMarkovFromProfile();
             updateUI();
         }
 
         function openMonteCarloModal() { document.getElementById('monteCarloModal').classList.remove('hidden'); }
         function closeMonteCarloModal() { document.getElementById('monteCarloModal').classList.add('hidden'); }
 
-        window.onload = function() { updateUI(); };
+        window.onload = function() { initMarkovFromProfile(); updateUI(); };
     </script>
 </body>
 </html>
